@@ -82,7 +82,7 @@ async function init() {
     await loadMembers();
     renderMemberList();
   } else if (memberName) {
-    show('.reveal-container', 'flex');
+    show('.reveal-container', 'block');
     await loadMembers();
     const me = members.find(m => m.name === memberName);
     if (me) {
