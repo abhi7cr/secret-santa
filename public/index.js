@@ -77,6 +77,7 @@ async function init() {
     document.querySelector('.admin-title').innerText =
       `Secret santa admin — group ${groupName}`;
     renderMemberList();
+    loadGroupLink();
   } else if (memberName) {
     show('.reveal-container', 'block');
     const me = members.find(m => m.name === memberName);
@@ -263,6 +264,17 @@ async function updateGiftIdeas() {
     return;
   }
   alert('updated successfully! :)');
+}
+
+async function loadGroupLink() {
+  const { data: share, error } = await backend.rpc('admin_share_token', {
+    p_group: groupName,
+    p_token: adminToken,
+  });
+  if (error || !share) return;
+  document.querySelector('.group-link').value =
+    `${window.location.origin}${window.location.pathname}` +
+    `#${encodeURIComponent(groupName)}/${share}`;
 }
 
 async function copyPersonalLink(name, reissue) {

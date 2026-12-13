@@ -32,6 +32,13 @@
       <div class="admin-container">
         <img class="santa" src="santa_claus.png" alt="Santa Claus">
         <h2 class="admin-title">Secret santa admin</h2>
+        <div class="admin-share">
+          <p class="subtitle">Group link to share for registration:</p>
+          <div class="link-row">
+            <input class="group-link" readonly/>
+            <button class="btn btn-secondary copy-link" onclick="copyLink('.group-link')">Copy</button>
+          </div>
+        </div>
         <p class="subtitle">Members registered so far:</p>
         <ul class="member-list"></ul>
         <div class="couple-picker">
