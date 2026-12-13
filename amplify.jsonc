@@ -1,0 +1,24 @@
+{
+  "name": "secret-santa",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "true",
+    "build": "node scripts/inject-backend-config.js",
+    "output_directory": "public"
+  },
+  "spa_fallback": "/index.html",
+  // The backend block's presence provisions the backend (Postgres +
+  // sign-in + Data API); removing it deletes the backend. Visitors are
+  // anon (publishable key only), gated by Postgres RLS + column grants
+  // in migrations/. Sign-up is disabled and no social providers are
+  // configured, so nobody can create an account — auth is unused.
+  "backend": {
+    "auth": {
+      "appName": "Secret Santa",
+      "emailAndPassword": { "enabled": true, "disableSignUp": true }
+    }
+  }
+}

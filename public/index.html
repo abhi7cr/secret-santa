@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secret Santa</title>
+    <link href="styles.css" rel="stylesheet"/>
+  </head>
+  <body>
+    <div class="reveal-container">
+      <button class="reveal" onclick="reveal()">Reveal your giftee</button>
+      <p class="your-secret-santa"></p>
+      <div class="assign flex-item">
+        <label>Update ideas for the gift you would like to receive:
+          <textarea rows="5" cols="30" class="gift-ideas reveal-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
+        </label>
+        <button class="update-gift-ideas" onclick="updateGiftIdeas()">Save</button>
+      </div>
+    </div>
+
+    <div class="admin-container">
+      <img src="santa_claus.png" width="100" height="100">
+      <h2 class="admin-title">Secret santa admin</h2>
+      <p>Members registered so far:</p>
+      <ul class="member-list"></ul>
+      <button class="assign-santa shuffle" onclick="shuffle()">Shuffle</button>
+      <p class="shuffle-status"></p>
+      <p>After shuffling, each member opens their personal link
+        (<code>#group/their-name</code>) to reveal their giftee.</p>
+    </div>
+
+    <div class="secret-santa">
+      <img src="santa_claus.png" width="100" height="100">
+      <h2 class="title">Welcome to secret santa</h2>
+      <div class="group flex-item add-group">
+        <label>Group name:
+          <input class="group-name" required/>
+        </label>
+        <button class="save-group" onclick="saveGroup()">Save group</button>
+        <div class="created-links">
+          <p>Share this link with your friends so they can register:</p>
+          <input class="member-link" readonly/>
+          <button class="copy-link" onclick="copyLink('.member-link')">Copy member link</button>
+          <p>Keep this admin link for yourself — it's the only way to shuffle:</p>
+          <input class="admin-link" readonly/>
+          <button class="copy-link" onclick="copyLink('.admin-link')">Copy admin link</button>
+        </div>
+      </div>
+      <div class="assign flex-item existing-group">
+        <label>Member name:
+          <input class="member-name"/>
+        </label>
+      </div>
+      <div class="assign flex-item existing-group">
+        <label>Gift ideas:
+          <textarea rows="5" cols="30" class="gift-ideas register-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
+        </label>
+      </div>
+      <div class="assign flex-item existing-group">
+        <label>Couple of:
+          <input class="couple" placeholder="your beloved couple">
+        </label>
+      </div>
+      <button class="assign-santa existing-group" onclick="addMember()">Register</button>
+      <p class="register-status existing-group"></p>
+    </div>
+
+    <script src="/backend-config.js"></script>
+    <script src="amplifygen3.js"></script>
+    <script src="index.js"></script>
+  </body>
+</html>

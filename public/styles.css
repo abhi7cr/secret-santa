@@ -1,0 +1,102 @@
+body {
+  background-color: black;
+  color: white;
+  margin: 1rem;
+  font-family: monospace;
+  font-size: 1.5rem;
+}
+.save-group {
+  background-color: green;
+  color: white;
+  font-family: monospace;
+  width: 100px;
+  height: 50px;
+}
+
+.secret-santa {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  grid-gap: 1rem;
+  flex-basis: 300px;
+  display: none;
+}
+
+.flex-item {
+  margin: 1rem;
+}
+.assign-santa {
+  background-color: red;
+  color: white;
+  text-align: center;
+  font-family: monospace;
+  width: 100px;
+  height: 50px;
+}
+
+.gift-ideas {
+  font-family: monospace;
+}
+.add-group{
+  display: none;
+}
+
+.reveal {
+  width: 200px;
+  height: 200px;
+  color: white;
+  background: rgb(255, 17, 0);
+  font-family: monospace;
+  font-size: 1.25rem;
+}
+.reveal-container{
+  display: none;
+  margin: auto;
+  width: 300px;
+  text-align: center;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.update-gift-ideas {
+  width: 100px;
+  height: 60px;
+  background-color: green;
+  color: white;
+  font-family: monospace;
+  margin: 1rem;
+}
+
+.copy-link {
+  font-family: monospace;
+  display: none;
+  width: 100px;
+  height: 50px;
+  background-color: rgb(0, 119, 255);
+  color: white;
+  transition: display 3s ease-in;
+}
+
+.admin-container {
+  display: none;
+  margin: auto;
+  max-width: 600px;
+}
+.created-links {
+  display: none;
+  margin-top: 1rem;
+}
+.created-links input {
+  width: 100%;
+  font-family: monospace;
+  margin: 0.25rem 0;
+}
+.copy-link {
+  display: inline;
+}
+.shuffle {
+  width: 200px;
+  height: 60px;
+  font-size: 1.25rem;
+}
