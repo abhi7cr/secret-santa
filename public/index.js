@@ -101,21 +101,21 @@ function renderMemberList() {
       (m.couple ? ` ❤️ ${m.couple}` : '') +
       (m.assigned ? ' (assigned)' : '');
     const copy = document.createElement('button');
-    copy.className = 'clear-couple';
-    copy.textContent = '🔗';
+    copy.className = 'member-action';
+    copy.textContent = 'Copy link';
     copy.title = `Copy ${m.name}'s personal link`;
     copy.onclick = () => copyPersonalLink(m.name, false);
     li.appendChild(copy);
     const reissue = document.createElement('button');
-    reissue.className = 'clear-couple';
-    reissue.textContent = '↻';
+    reissue.className = 'member-action';
+    reissue.textContent = 'Reissue';
     reissue.title = `Reissue ${m.name}'s personal link (old link stops working)`;
     reissue.onclick = () => copyPersonalLink(m.name, true);
     li.appendChild(reissue);
     if (m.couple) {
       const clear = document.createElement('button');
-      clear.className = 'clear-couple';
-      clear.textContent = '✕';
+      clear.className = 'member-action danger';
+      clear.textContent = 'Clear ❤️';
       clear.title = `Clear ${m.name}'s couple`;
       clear.onclick = () => clearCouple(m.name, m.couple);
       li.appendChild(clear);

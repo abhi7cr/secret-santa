@@ -355,3 +355,33 @@ input[readonly] {
   font-size: 1.9rem;
   transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
+
+.member-list li {
+  flex-wrap: wrap;
+}
+
+.member-action {
+  border: 2px solid #cfe3d6;
+  background: #e9f3ec;
+  color: var(--pine-700);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.member-action:first-of-type {
+  margin-left: auto;
+}
+
+.member-action:hover { background: #dcefe2; }
+
+.member-action.danger {
+  border-color: #f3caca;
+  background: #fdf0f0;
+  color: var(--berry-600);
+}
+
+.member-action.danger:hover { background: #fbe3e3; }
