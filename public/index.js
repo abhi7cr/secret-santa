@@ -469,7 +469,7 @@ function initScratch() {
   ctx.fillStyle = foil;
   ctx.fillRect(0, 0, rect.width, rect.height);
   ctx.fillStyle = 'rgba(255,250,240,0.95)';
-  ctx.font = '900 20px Nunito, sans-serif';
+  ctx.font = '700 26px "Mountains of Christmas", cursive';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('✨ Scratch to reveal ✨', rect.width / 2, rect.height / 2);
