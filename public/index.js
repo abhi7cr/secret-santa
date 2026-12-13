@@ -97,29 +97,49 @@ function renderMemberList() {
   }
   members.forEach(m => {
     const li = document.createElement('li');
-    li.textContent = m.name +
-      (m.couple ? ` ❤️ ${m.couple}` : '') +
-      (m.assigned ? ' (assigned)' : '');
+    li.className = 'member-row';
+
+    const head = document.createElement('div');
+    head.className = 'member-head';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'member-name-label';
+    nameEl.textContent = m.name;
+    head.appendChild(nameEl);
+    if (m.assigned) {
+      const badge = document.createElement('span');
+      badge.className = 'assigned-badge';
+      badge.textContent = '🎁 assigned';
+      head.appendChild(badge);
+    }
+    li.appendChild(head);
+
+    if (m.couple) {
+      const coupleEl = document.createElement('div');
+      coupleEl.className = 'member-couple';
+      coupleEl.textContent = `❤️ couple: ${m.couple} (won't draw each other)`;
+      li.appendChild(coupleEl);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'member-actions';
     const copy = document.createElement('button');
     copy.className = 'member-action';
-    copy.textContent = 'Copy link';
-    copy.title = `Copy ${m.name}'s personal link`;
+    copy.textContent = 'Copy personal link';
     copy.onclick = () => copyPersonalLink(m.name, false);
-    li.appendChild(copy);
+    actions.appendChild(copy);
     const reissue = document.createElement('button');
     reissue.className = 'member-action';
-    reissue.textContent = 'Reissue';
-    reissue.title = `Reissue ${m.name}'s personal link (old link stops working)`;
+    reissue.textContent = 'Reissue link';
     reissue.onclick = () => copyPersonalLink(m.name, true);
-    li.appendChild(reissue);
+    actions.appendChild(reissue);
     if (m.couple) {
       const clear = document.createElement('button');
       clear.className = 'member-action danger';
-      clear.textContent = 'Clear ❤️';
-      clear.title = `Clear ${m.name}'s couple`;
+      clear.textContent = 'Clear couple';
       clear.onclick = () => clearCouple(m.name, m.couple);
-      li.appendChild(clear);
+      actions.appendChild(clear);
     }
+    li.appendChild(actions);
     list.appendChild(li);
   });
   for (const selector of ['.couple-a', '.couple-b']) {

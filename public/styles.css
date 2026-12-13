@@ -385,3 +385,54 @@ input[readonly] {
 }
 
 .member-action.danger:hover { background: #fbe3e3; }
+
+.member-row {
+  display: block;
+}
+
+.member-row::before {
+  content: none;
+}
+
+.member-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-name-label {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--pine-700);
+}
+
+.member-name-label::before {
+  content: '🎄 ';
+}
+
+.assigned-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--berry-600);
+  background: #fdf0f0;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.member-couple {
+  margin-top: 2px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.member-action:first-of-type {
+  margin-left: 0;
+}
