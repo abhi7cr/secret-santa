@@ -5,10 +5,13 @@
 // needs the admin token from the admin link, checked server-side by
 // the assign_giftees() function.
 //
-// Links (hash routing, same as the original):
-//   #group                register as a member
-//   #group/member-name    reveal your giftee + update gift ideas
-//   #group/admin/<token>  creator view: member list + Shuffle
+// Links (hash routing). Group/member links carry an unguessable share
+// token, verified server-side; knowing the group name alone is not
+// enough to register or peek:
+//   #group                       create a group
+//   #group/<share-token>         register as a member
+//   #group/<share-token>/<name>  reveal your giftee + update gift ideas
+//   #group/admin/<token>         creator view: couples + Shuffle
 
 const backend = window.amplifygen3.createClient(
   window.AMPLIFY_BACKEND_URL,
@@ -20,7 +23,9 @@ const parts = hash.split('/').map(decodeURIComponent);
 const groupName = parts[0] || '';
 const isAdmin = parts[1] === 'admin' && !!parts[2];
 const adminToken = isAdmin ? parts[2] : null;
-const memberName = !isAdmin && parts[1] ? parts[1] : null;
+const shareToken = !isAdmin && parts[1] ? parts[1] : null;
+const memberName = !isAdmin && parts[2] ? parts[2] : null;
+const linkToken = adminToken || shareToken;
 
 let members = [];
 
@@ -28,21 +33,11 @@ function show(selector, display) {
   document.querySelector(selector).style.display = display;
 }
 
-async function loadGroup() {
-  const { data, error } = await backend
-    .from('groups')
-    .select('name')
-    .eq('name', groupName);
-  if (error) throw error;
-  return data && data.length > 0;
-}
-
 async function loadMembers() {
-  const { data, error } = await backend
-    .from('members')
-    .select('name,gift_ideas,couple,giftee')
-    .eq('group_name', groupName)
-    .order('created_at', { ascending: true });
+  const { data, error } = await backend.rpc('get_members', {
+    p_group: groupName,
+    p_token: linkToken,
+  });
   if (error) throw error;
   members = data || [];
   return members;
@@ -57,15 +52,15 @@ async function init() {
     return;
   }
 
-  let exists;
   try {
-    exists = await loadGroup();
+    await loadMembers();
   } catch (e) {
-    alert('Could not reach the backend: ' + (e.message || e));
-    return;
-  }
-  if (!exists) {
-    alert('No such group!');
+    if (/invalid link/i.test(e.message || '')) {
+      alert('This link is not valid — check you copied the full link, ' +
+        'including the code after the group name.');
+    } else {
+      alert('Could not reach the backend: ' + (e.message || e));
+    }
     show('.secret-santa', 'block');
     show('.add-group', 'block');
     document.querySelectorAll('.existing-group')
@@ -79,11 +74,9 @@ async function init() {
     show('.admin-container', 'block');
     document.querySelector('.admin-title').innerText =
       `Secret santa admin — group ${groupName}`;
-    await loadMembers();
     renderMemberList();
   } else if (memberName) {
     show('.reveal-container', 'block');
-    await loadMembers();
     const me = members.find(m => m.name === memberName);
     if (me) {
       document.querySelector('.reveal-gift-ideas').value = me.gift_ideas || '';
@@ -141,9 +134,10 @@ async function saveGroup() {
   if (nameError) { alert(nameError); return; }
   const name = rawName.trim();
   const token = randomToken();
+  const share = randomToken();
   const { error } = await backend
     .from('groups')
-    .insert({ name, admin_token: token });
+    .insert({ name, admin_token: token, share_token: share });
   if (error) {
     if (/duplicate|unique/i.test(error.message || '')) {
       alert('a group with the same name already exists. Please choose another name');
@@ -154,7 +148,7 @@ async function saveGroup() {
   }
   const base = window.location.origin + window.location.pathname;
   document.querySelector('.member-link').value =
-    `${base}#${encodeURIComponent(name)}`;
+    `${base}#${encodeURIComponent(name)}/${share}`;
   document.querySelector('.admin-link').value =
     `${base}#${encodeURIComponent(name)}/admin/${token}`;
   show('.created-links', 'block');
@@ -185,11 +179,11 @@ async function addMember() {
     validateGiftIdeas(giftIdeas);
   if (validationError) { alert(validationError); return; }
   const name = rawName.trim();
-  const { error } = await backend.from('members').insert({
-    group_name: groupName,
-    name,
-    gift_ideas: giftIdeas,
-    couple
+  const { error } = await backend.rpc('register_member', {
+    p_group: groupName,
+    p_token: shareToken,
+    p_name: name,
+    p_gift_ideas: giftIdeas,
   });
   const status = document.querySelector('.register-status');
   if (error) {
@@ -197,7 +191,7 @@ async function addMember() {
       status.textContent =
         `You're already registered as ${name}. Your reveal link: ` +
         `${window.location.origin}${window.location.pathname}` +
-        `#${encodeURIComponent(groupName)}/${encodeURIComponent(name)}`;
+        `#${encodeURIComponent(groupName)}/${shareToken}/${encodeURIComponent(name)}`;
     } else {
       alert(error.message || error);
     }
@@ -206,7 +200,7 @@ async function addMember() {
   status.textContent =
     `added successfully! :) Bookmark your reveal link: ` +
     `${window.location.origin}${window.location.pathname}` +
-    `#${encodeURIComponent(groupName)}/${encodeURIComponent(name)}`;
+    `#${encodeURIComponent(groupName)}/${shareToken}/${encodeURIComponent(name)}`;
 }
 
 async function updateGiftIdeas() {
@@ -218,11 +212,12 @@ async function updateGiftIdeas() {
       'Register from the group link first.');
     return;
   }
-  const { error } = await backend
-    .from('members')
-    .update({ gift_ideas: giftIdeas })
-    .eq('group_name', groupName)
-    .eq('name', memberName);
+  const { error } = await backend.rpc('update_gift_ideas', {
+    p_group: groupName,
+    p_token: shareToken,
+    p_name: memberName,
+    p_gift_ideas: giftIdeas,
+  });
   if (error) {
     alert(error.message || error);
     return;
@@ -249,7 +244,6 @@ async function markCouple() {
   try {
     await setCouple(a, b);
     await setCouple(b, a);
-    await loadMembers();
     renderMemberList();
     status.textContent = `${a} ❤️ ${b} — they won't draw each other.`;
   } catch (e) {
@@ -264,7 +258,6 @@ async function clearCouple(member, couple) {
     // Clear the other direction too if it points back.
     const partner = members.find(m => m.name === couple);
     if (partner && partner.couple === member) await setCouple(couple, '');
-    await loadMembers();
     renderMemberList();
     status.textContent = `Cleared ${member}'s couple.`;
   } catch (e) {
