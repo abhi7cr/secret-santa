@@ -9,11 +9,22 @@
 //   couple, and every member is someone's giftee exactly once.
 //   Returns null when no valid assignment exists.
 (function (global) {
-  // Random derangement with couple exclusion, via backtracking so it
-  // can't dead-end the way the original greedy shuffle could (last
-  // person left with only themselves/their couple in the pool).
+  // Fisher-Yates shuffle (the 2019 original): uniformly random order.
+  function fisherYates(array) {
+    const a = [...array];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Random derangement with couple exclusion: Fisher-Yates supplies the
+  // randomness, backtracking guarantees a valid assignment exists or
+  // reports none — a plain shuffle could strand the last person with
+  // only themselves/their couple left in the pool.
   function computeAssignments(list) {
-    const order = [...list].sort(() => Math.random() - 0.5);
+    const order = fisherYates(list);
     const taken = new Set();
     const result = new Map();
 
@@ -30,9 +41,7 @@
     function place(i) {
       if (i === order.length) return true;
       const mem = order[i];
-      const candidates = list
-        .filter(c => allowed(mem, c))
-        .sort(() => Math.random() - 0.5);
+      const candidates = fisherYates(list.filter(c => allowed(mem, c)));
       for (const c of candidates) {
         taken.add(c.name);
         result.set(mem.name, c.name);
@@ -49,6 +58,6 @@
 
   global.computeAssignments = computeAssignments;
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { computeAssignments };
+    module.exports = { computeAssignments, fisherYates };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

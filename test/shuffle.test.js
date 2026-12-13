@@ -151,3 +151,16 @@ test('does not mutate the input list', () => {
   computeAssignments(members);
   assert.equal(JSON.stringify(members), snapshot);
 });
+
+test('fisherYates returns a permutation and does not mutate input', () => {
+  const { fisherYates } = require('../public/shuffle.js');
+  const input = [1, 2, 3, 4, 5, 6, 7, 8];
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const out = fisherYates(input);
+    assert.deepEqual([...out].sort((a, b) => a - b), input);
+    seen.add(out.join(','));
+  }
+  assert.deepEqual(input, [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.ok(seen.size > 100, `expected varied permutations, saw ${seen.size}`);
+});
