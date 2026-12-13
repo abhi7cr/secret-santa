@@ -1,74 +1,125 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Secret Santa</title>
+    <title>🎅 Secret Santa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
     <link href="styles.css" rel="stylesheet"/>
   </head>
   <body>
-    <div class="reveal-container">
-      <button class="reveal" onclick="reveal()">Reveal your giftee</button>
-      <p class="your-secret-santa"></p>
-      <div class="assign flex-item">
-        <label>Update ideas for the gift you would like to receive:
-          <textarea rows="5" cols="30" class="gift-ideas reveal-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
-        </label>
-        <button class="update-gift-ideas" onclick="updateGiftIdeas()">Save</button>
-      </div>
-    </div>
+    <canvas id="snow" aria-hidden="true"></canvas>
 
-    <div class="admin-container">
-      <img src="santa_claus.png" width="100" height="100">
-      <h2 class="admin-title">Secret santa admin</h2>
-      <p>Members registered so far:</p>
-      <ul class="member-list"></ul>
-      <button class="assign-santa shuffle" onclick="shuffle()">Shuffle</button>
-      <p class="shuffle-status"></p>
-      <p>After shuffling, each member opens their personal link
-        (<code>#group/their-name</code>) to reveal their giftee.</p>
-    </div>
-
-    <div class="secret-santa">
-      <img src="santa_claus.png" width="100" height="100">
-      <h2 class="title">Welcome to secret santa</h2>
-      <div class="group flex-item add-group">
-        <label>Group name:
-          <input class="group-name" required/>
-        </label>
-        <button class="save-group" onclick="saveGroup()">Save group</button>
-        <div class="created-links">
-          <p>Share this link with your friends so they can register:</p>
-          <input class="member-link" readonly/>
-          <button class="copy-link" onclick="copyLink('.member-link')">Copy member link</button>
-          <p>Keep this admin link for yourself — it's the only way to shuffle:</p>
-          <input class="admin-link" readonly/>
-          <button class="copy-link" onclick="copyLink('.admin-link')">Copy admin link</button>
+    <main class="card">
+      <div class="reveal-container">
+        <img class="santa" src="santa_claus.png" alt="Santa Claus">
+        <h2 class="reveal-title">Your giftee awaits 🎁</h2>
+        <button class="btn btn-primary reveal" onclick="reveal()">Reveal your giftee</button>
+        <p class="your-secret-santa"></p>
+        <div class="assign flex-item">
+          <label>Update ideas for the gift you would like to receive:
+            <textarea rows="5" class="gift-ideas reveal-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
+          </label>
+          <button class="btn btn-secondary update-gift-ideas" onclick="updateGiftIdeas()">Save</button>
         </div>
       </div>
-      <div class="assign flex-item existing-group">
-        <label>Member name:
-          <input class="member-name"/>
-        </label>
+
+      <div class="admin-container">
+        <img class="santa" src="santa_claus.png" alt="Santa Claus">
+        <h2 class="admin-title">Secret santa admin</h2>
+        <p class="subtitle">Members registered so far:</p>
+        <ul class="member-list"></ul>
+        <button class="btn btn-primary assign-santa shuffle" onclick="shuffle()">🔀 Shuffle</button>
+        <p class="shuffle-status status"></p>
+        <p class="hint">After shuffling, each member opens their personal link
+          (<code>#group/their-name</code>) to reveal their giftee.</p>
       </div>
-      <div class="assign flex-item existing-group">
-        <label>Gift ideas:
-          <textarea rows="5" cols="30" class="gift-ideas register-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
-        </label>
+
+      <div class="secret-santa">
+        <img class="santa" src="santa_claus.png" alt="Santa Claus">
+        <h2 class="title">Welcome to secret santa</h2>
+        <div class="group flex-item add-group">
+          <label>Group name:
+            <input class="group-name" required placeholder="e.g. family-2026"/>
+          </label>
+          <button class="btn btn-primary save-group" onclick="saveGroup()">🎄 Save group</button>
+          <div class="created-links">
+            <p>Share this link with your friends so they can register:</p>
+            <div class="link-row">
+              <input class="member-link" readonly/>
+              <button class="btn btn-secondary copy-link" onclick="copyLink('.member-link')">Copy</button>
+            </div>
+            <p>Keep this admin link for yourself — it's the only way to shuffle:</p>
+            <div class="link-row">
+              <input class="admin-link" readonly/>
+              <button class="btn btn-secondary copy-link" onclick="copyLink('.admin-link')">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="assign flex-item existing-group">
+          <label>Member name:
+            <input class="member-name" placeholder="your name"/>
+          </label>
+        </div>
+        <div class="assign flex-item existing-group">
+          <label>Gift ideas:
+            <textarea rows="5" class="gift-ideas register-gift-ideas" placeholder="your awesome gift ideas under $25 :)"></textarea>
+          </label>
+        </div>
+        <div class="assign flex-item existing-group">
+          <label>Couple of:
+            <input class="couple" placeholder="your beloved couple">
+          </label>
+        </div>
+        <button class="btn btn-primary assign-santa existing-group" onclick="addMember()">🎁 Register</button>
+        <p class="register-status status existing-group"></p>
       </div>
-      <div class="assign flex-item existing-group">
-        <label>Couple of:
-          <input class="couple" placeholder="your beloved couple">
-        </label>
-      </div>
-      <button class="assign-santa existing-group" onclick="addMember()">Register</button>
-      <p class="register-status existing-group"></p>
-    </div>
+    </main>
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
     <script src="shuffle.js"></script>
     <script src="validate.js"></script>
     <script src="index.js"></script>
+    <script>
+      // Gentle falling snow. Respects prefers-reduced-motion.
+      (function () {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const canvas = document.getElementById('snow');
+        const ctx = canvas.getContext('2d');
+        let flakes = [];
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          const count = Math.min(140, Math.floor(canvas.width / 10));
+          flakes = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: 1 + Math.random() * 2.5,
+            speed: 0.4 + Math.random() * 0.9,
+            drift: Math.random() * Math.PI * 2,
+          }));
+        }
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (const f of flakes) {
+            f.y += f.speed;
+            f.drift += 0.01;
+            f.x += Math.sin(f.drift) * 0.4;
+            if (f.y > canvas.height + 4) { f.y = -4; f.x = Math.random() * canvas.width; }
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        tick();
+      })();
+    </script>
   </body>
 </html>
