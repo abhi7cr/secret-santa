@@ -230,3 +230,5 @@ input[readonly] {
 }
 
 .reveal-container .assign { margin-top: 8px; }
+
+.reveal-container .assign label + label { margin-top: 14px; }

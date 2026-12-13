@@ -87,6 +87,7 @@ async function init() {
     const me = members.find(m => m.name === memberName);
     if (me) {
       document.querySelector('.reveal-gift-ideas').value = me.gift_ideas || '';
+      document.querySelector('.reveal-couple').value = me.couple || '';
     }
   } else {
     show('.secret-santa', 'block');
@@ -190,7 +191,9 @@ async function addMember() {
 
 async function updateGiftIdeas() {
   const giftIdeas = document.querySelector('.reveal-gift-ideas').value;
-  const validationError = validateGiftIdeas(giftIdeas);
+  const couple = document.querySelector('.reveal-couple').value.trim();
+  const validationError =
+    validateGiftIdeas(giftIdeas) || validateCouple(memberName, couple);
   if (validationError) { alert(validationError); return; }
   if (!members.some(m => m.name === memberName)) {
     alert(`No member named ${memberName} in this group. ` +
@@ -199,7 +202,7 @@ async function updateGiftIdeas() {
   }
   const { error } = await backend
     .from('members')
-    .update({ gift_ideas: giftIdeas })
+    .update({ gift_ideas: giftIdeas, couple })
     .eq('group_name', groupName)
     .eq('name', memberName);
   if (error) {
