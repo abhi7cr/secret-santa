@@ -52,9 +52,9 @@
 
   function validateGiftIdeas(value) {
     if ((value || '').length > MAX_GIFT_IDEAS_LENGTH) {
-      return `Gift ideas are too long (max ${MAX_GIFT_IDEAS_LENGTH} characters)`;
+      return `Description is too long (max ${MAX_GIFT_IDEAS_LENGTH} characters)`;
     }
-    return null; // empty gift ideas are fine
+    return null; // empty description is fine
   }
 
   const api = {

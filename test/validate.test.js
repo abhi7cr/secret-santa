@@ -78,7 +78,7 @@ test('couple: cannot be yourself, case-insensitively', () => {
   assert.match(validateCouple('Abhi', ' abhi '), /cannot be yourself/);
 });
 
-test('gift ideas: empty is fine, too long is rejected', () => {
+test('description: empty is fine, too long is rejected', () => {
   assert.equal(validateGiftIdeas(''), null);
   assert.equal(validateGiftIdeas('a book under $25'), null);
   assert.equal(validateGiftIdeas('x'.repeat(MAX_GIFT_IDEAS_LENGTH)), null);

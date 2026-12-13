@@ -10,7 +10,7 @@
 // enough to register or peek:
 //   #group                       create a group
 //   #group/<share-token>         register as a member
-//   #group/<share-token>/<name>  reveal your giftee + update gift ideas
+//   #group/<share-token>/<name>  reveal your giftee + update your description
 //   #group/admin/<token>         creator view: couples + Shuffle
 
 const backend = window.amplifygen3.createClient(
@@ -222,7 +222,7 @@ async function updateGiftIdeas() {
     alert(error.message || error);
     return;
   }
-  alert('updated gift ideas successfully! :)');
+  alert('updated successfully! :)');
 }
 
 async function setCouple(member, couple) {
@@ -312,8 +312,8 @@ function reveal() {
   }
   const giftee = members.find(m => m.name === me.giftee);
   const giftIdeas = (giftee && giftee.gift_ideas) ||
-    'None yet! :( Wild imagination to the rescue! :)';
-  el.innerText = me.giftee + ', Gift Ideas: ' + giftIdeas;
+    'Nothing shared yet! :( Wild imagination to the rescue! :)';
+  el.innerText = me.giftee + ' — about them: ' + giftIdeas;
   initScratch();
 }
 
