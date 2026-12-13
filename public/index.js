@@ -10,7 +10,8 @@
 // enough to register or peek:
 //   #group                       create a group
 //   #group/<share-token>         register as a member
-//   #group/<share-token>/<name>  reveal your giftee + update your description
+//   #group/<share-token>/<name>/<member-token>
+//                                 personal link: reveal + edit description
 //   #group/admin/<token>         creator view: couples + Shuffle
 
 const backend = window.amplifygen3.createClient(
@@ -25,6 +26,7 @@ const isAdmin = parts[1] === 'admin' && !!parts[2];
 const adminToken = isAdmin ? parts[2] : null;
 const shareToken = !isAdmin && parts[1] ? parts[1] : null;
 const memberName = !isAdmin && parts[2] ? parts[2] : null;
+const memberToken = !isAdmin && parts[3] ? parts[3] : null;
 const linkToken = adminToken || shareToken;
 
 let members = [];
@@ -98,6 +100,18 @@ function renderMemberList() {
     li.textContent = m.name +
       (m.couple ? ` ❤️ ${m.couple}` : '') +
       (m.assigned ? ' (assigned)' : '');
+    const copy = document.createElement('button');
+    copy.className = 'clear-couple';
+    copy.textContent = '🔗';
+    copy.title = `Copy ${m.name}'s personal link`;
+    copy.onclick = () => copyPersonalLink(m.name, false);
+    li.appendChild(copy);
+    const reissue = document.createElement('button');
+    reissue.className = 'clear-couple';
+    reissue.textContent = '↻';
+    reissue.title = `Reissue ${m.name}'s personal link (old link stops working)`;
+    reissue.onclick = () => copyPersonalLink(m.name, true);
+    li.appendChild(reissue);
     if (m.couple) {
       const clear = document.createElement('button');
       clear.className = 'clear-couple';
@@ -179,7 +193,7 @@ async function addMember() {
     validateGiftIdeas(giftIdeas);
   if (validationError) { alert(validationError); return; }
   const name = rawName.trim();
-  const { error } = await backend.rpc('register_member', {
+  const { data: newMemberToken, error } = await backend.rpc('register_member', {
     p_group: groupName,
     p_token: shareToken,
     p_name: name,
@@ -189,18 +203,21 @@ async function addMember() {
   if (error) {
     if (/duplicate|unique/i.test(error.message || '')) {
       status.textContent =
-        `You're already registered as ${name}. Your reveal link: ` +
-        `${window.location.origin}${window.location.pathname}` +
-        `#${encodeURIComponent(groupName)}/${shareToken}/${encodeURIComponent(name)}`;
+        `You're already registered as ${name}. Use your personal link ` +
+        'from when you registered — or ask the group creator to resend it.';
     } else {
       alert(error.message || error);
     }
     return;
   }
   status.textContent =
-    `added successfully! :) Bookmark your reveal link: ` +
+    'added successfully! :) Save your personal link — it is the only ' +
+    'way to reveal your giftee:';
+  document.querySelector('.personal-link').value =
     `${window.location.origin}${window.location.pathname}` +
-    `#${encodeURIComponent(groupName)}/${shareToken}/${encodeURIComponent(name)}`;
+    `#${encodeURIComponent(groupName)}/${shareToken}/` +
+    `${encodeURIComponent(name)}/${newMemberToken}`;
+  show('.personal-link-wrap', 'block');
 }
 
 async function updateGiftIdeas() {
@@ -217,12 +234,35 @@ async function updateGiftIdeas() {
     p_token: shareToken,
     p_name: memberName,
     p_gift_ideas: giftIdeas,
+    p_member_token: memberToken,
   });
   if (error) {
-    alert(error.message || error);
+    alert(/invalid personal link/i.test(error.message || '')
+      ? 'This is not your personal link — open the link you saved when you registered.'
+      : (error.message || error));
     return;
   }
   alert('updated successfully! :)');
+}
+
+async function copyPersonalLink(name, reissue) {
+  const status = document.querySelector('.shuffle-status');
+  try {
+    const { data, error } = await backend.rpc(
+      reissue ? 'reissue_member_token' : 'admin_member_token',
+      { p_group: groupName, p_token: adminToken, p_name: name });
+    if (error) throw error;
+    const { share_token, member_token } = data[0];
+    const link = `${window.location.origin}${window.location.pathname}` +
+      `#${encodeURIComponent(groupName)}/${share_token}/` +
+      `${encodeURIComponent(name)}/${member_token}`;
+    await navigator.clipboard.writeText(link);
+    status.textContent = reissue
+      ? `New personal link for ${name} copied — their old link no longer works. Send it to them privately.`
+      : `${name}'s personal link copied — send it to them privately.`;
+  } catch (e) {
+    alert('Could not get personal link: ' + (e.message || e));
+  }
 }
 
 async function setCouple(member, couple) {
@@ -314,9 +354,13 @@ async function reveal() {
     p_group: groupName,
     p_token: shareToken,
     p_name: memberName,
+    p_member_token: memberToken,
   });
   if (error || !data || !data.length) {
-    el.innerText = 'Could not load your giftee — check your link and try again.';
+    el.innerText = /invalid personal link/i.test((error && error.message) || '')
+      ? 'This is not your personal link — open the link you saved when ' +
+        'you registered, or ask the group creator to resend it.'
+      : 'Could not load your giftee — check your link and try again.';
     return;
   }
   const { giftee, gift_ideas } = data[0];

@@ -309,3 +309,12 @@ input[readonly] {
   touch-action: none;
   border-radius: 14px;
 }
+
+.personal-link-wrap {
+  display: none;
+  margin-top: 12px;
+  padding: 16px;
+  background: #fdf6e3;
+  border: 2px dashed var(--gold);
+  border-radius: 16px;
+}
