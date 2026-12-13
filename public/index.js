@@ -114,8 +114,10 @@ function randomToken() {
 }
 
 async function saveGroup() {
-  const name = document.querySelector('.group-name').value.trim();
-  if (!name) return;
+  const rawName = document.querySelector('.group-name').value;
+  const nameError = validateGroupName(rawName);
+  if (nameError) { alert(nameError); return; }
+  const name = rawName.trim();
   const token = randomToken();
   const { error } = await backend
     .from('groups')
@@ -149,13 +151,19 @@ async function copyLink(selector) {
 }
 
 async function addMember() {
-  const name = document.querySelector('.member-name').value.trim();
-  if (!name) {
-    alert('Please enter your name');
-    return;
-  }
+  const rawName = document.querySelector('.member-name').value;
   const giftIdeas = document.querySelector('.register-gift-ideas').value;
   const couple = document.querySelector('.couple').value.trim();
+
+  // Load current members so duplicates get a friendly error here
+  // instead of only the database unique-constraint error below.
+  try { await loadMembers(); } catch (e) { /* insert will surface it */ }
+  const validationError =
+    validateMemberName(rawName, members.map(m => m.name)) ||
+    validateCouple(rawName, couple) ||
+    validateGiftIdeas(giftIdeas);
+  if (validationError) { alert(validationError); return; }
+  const name = rawName.trim();
   const { error } = await backend.from('members').insert({
     group_name: groupName,
     name,
@@ -182,6 +190,13 @@ async function addMember() {
 
 async function updateGiftIdeas() {
   const giftIdeas = document.querySelector('.reveal-gift-ideas').value;
+  const validationError = validateGiftIdeas(giftIdeas);
+  if (validationError) { alert(validationError); return; }
+  if (!members.some(m => m.name === memberName)) {
+    alert(`No member named ${memberName} in this group. ` +
+      'Register from the group link first.');
+    return;
+  }
   const { error } = await backend
     .from('members')
     .update({ gift_ideas: giftIdeas })
