@@ -7,10 +7,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link href="styles.css?v=1797200630" rel="stylesheet"/>
+    <link href="styles.css?v=1797201490" rel="stylesheet"/>
   </head>
   <body>
     <canvas id="snow" aria-hidden="true"></canvas>
+
+    <div class="loading-screen" aria-label="Loading">
+      <div class="sleigh">
+        <span class="reindeer">🦌</span><span class="reindeer delay">🦌</span><span class="santa-sleigh">🛷🎅</span>
+      </div>
+      <p class="loading-text">Santa is on his way…</p>
+    </div>
 
     <main class="card">
       <div class="reveal-container">
@@ -102,9 +109,9 @@
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
-    <script src="shuffle.js?v=1797200630"></script>
-    <script src="validate.js?v=1797200630"></script>
-    <script src="index.js?v=1797200630"></script>
+    <script src="shuffle.js?v=1797201490"></script>
+    <script src="validate.js?v=1797201490"></script>
+    <script src="index.js?v=1797201490"></script>
     <script>
       // Gentle falling snow. Respects prefers-reduced-motion.
       (function () {

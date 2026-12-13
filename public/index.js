@@ -550,4 +550,11 @@ function initScratch() {
   canvas.onpointerup = canvas.onpointercancel = () => { scratching = false; };
 }
 
-init();
+function hideLoading() {
+  const screen = document.querySelector('.loading-screen');
+  if (!screen) return;
+  screen.classList.add('done');
+  setTimeout(() => screen.remove(), 450);
+}
+
+init().finally(hideLoading);
