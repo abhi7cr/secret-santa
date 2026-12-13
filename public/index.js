@@ -97,7 +97,7 @@ function renderMemberList() {
     const li = document.createElement('li');
     li.textContent = m.name +
       (m.couple ? ` ❤️ ${m.couple}` : '') +
-      (m.giftee ? ' (assigned)' : '');
+      (m.assigned ? ' (assigned)' : '');
     if (m.couple) {
       const clear = document.createElement('button');
       clear.className = 'clear-couple';
@@ -291,29 +291,41 @@ async function shuffle() {
     return;
   }
   status.textContent =
-    `Shuffled! ${members.length} members assigned. ` +
-    'They can reveal from their personal links now.';
+    `✅ Valid shuffle — ${members.length} members assigned, ` +
+    'no self or couple matches. Results are hidden, even from you. ' +
+    'Members can reveal from their personal links now. ' +
+    'Shuffle again anytime to redo it.';
   await loadMembers();
   renderMemberList();
 }
 
-function reveal() {
+async function reveal() {
   document.querySelector('.scratch-wrap').style.display = 'flex';
-  const me = members.find(m => m.name === memberName);
   const el = document.querySelector('.your-secret-santa');
+  const me = members.find(m => m.name === memberName);
   if (!me) {
     el.innerText = `No member named ${memberName} in this group. ` +
       'Check your link, or register from the group link first.';
     return;
   }
-  if (!me.giftee) {
+  // Giftee comes from get_my_giftee (share token only) — it is never
+  // included in the member list, so the admin can't see results.
+  const { data, error } = await backend.rpc('get_my_giftee', {
+    p_group: groupName,
+    p_token: shareToken,
+    p_name: memberName,
+  });
+  if (error || !data || !data.length) {
+    el.innerText = 'Could not load your giftee — check your link and try again.';
+    return;
+  }
+  const { giftee, gift_ideas } = data[0];
+  if (!giftee) {
     el.innerText = 'Not shuffled yet! Ask your group creator to shuffle, then come back :)';
     return;
   }
-  const giftee = members.find(m => m.name === me.giftee);
-  const giftIdeas = (giftee && giftee.gift_ideas) ||
-    'Nothing shared yet! :( Wild imagination to the rescue! :)';
-  el.innerText = me.giftee + ' — about them: ' + giftIdeas;
+  el.innerText = giftee + ' — about them: ' +
+    (gift_ideas || 'Nothing shared yet! :( Wild imagination to the rescue! :)');
   initScratch();
 }
 
