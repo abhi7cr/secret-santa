@@ -305,6 +305,7 @@ async function shuffle() {
 }
 
 function reveal() {
+  document.querySelector('.scratch-wrap').style.display = 'flex';
   const me = members.find(m => m.name === memberName);
   const el = document.querySelector('.your-secret-santa');
   if (!me) {
@@ -320,6 +321,79 @@ function reveal() {
   const giftIdeas = (giftee && giftee.gift_ideas) ||
     'None yet! :( Wild imagination to the rescue! :)';
   el.innerText = me.giftee + ', Gift Ideas: ' + giftIdeas;
+  initScratch();
+}
+
+// Scratch-card reveal: a foil canvas covers the giftee text; scratching
+// with mouse or finger erases it (destination-out). Past ~45% cleared
+// the rest fades away on its own.
+function initScratch() {
+  const wrap = document.querySelector('.scratch-wrap');
+  const canvas = document.querySelector('.scratch-canvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = wrap.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+
+  const foil = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+  foil.addColorStop(0, '#c1272d');
+  foil.addColorStop(0.5, '#e8b64c');
+  foil.addColorStop(1, '#c1272d');
+  ctx.fillStyle = foil;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+  ctx.fillStyle = 'rgba(255,250,240,0.95)';
+  ctx.font = '900 20px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('✨ Scratch to reveal ✨', rect.width / 2, rect.height / 2);
+  canvas.style.display = 'block';
+  canvas.style.opacity = '1';
+
+  let scratching = false;
+  let lastCheck = 0;
+
+  function scratchAt(event) {
+    const r = canvas.getBoundingClientRect();
+    const x = event.clientX - r.left;
+    const y = event.clientY - r.top;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function clearedFraction() {
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let cleared = 0;
+    const step = 16; // sample every 4th pixel
+    for (let i = 3; i < data.length; i += step) {
+      if (data[i] === 0) cleared++;
+    }
+    return cleared / (data.length / step);
+  }
+
+  canvas.onpointerdown = (event) => {
+    scratching = true;
+    canvas.setPointerCapture(event.pointerId);
+    scratchAt(event);
+  };
+  canvas.onpointermove = (event) => {
+    if (!scratching) return;
+    scratchAt(event);
+    const now = Date.now();
+    if (now - lastCheck > 250) {
+      lastCheck = now;
+      if (clearedFraction() > 0.45) {
+        canvas.style.transition = 'opacity 0.5s ease';
+        canvas.style.opacity = '0';
+        setTimeout(() => { canvas.style.display = 'none'; }, 550);
+      }
+    }
+  };
+  canvas.onpointerup = canvas.onpointercancel = () => { scratching = false; };
 }
 
 init();
