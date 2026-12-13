@@ -194,44 +194,6 @@ async function updateGiftIdeas() {
   alert('updated gift ideas successfully! :)');
 }
 
-// Random derangement with couple exclusion, via backtracking so it
-// can't dead-end the way the original greedy shuffle could (last
-// person left with only themselves/their couple in the pool).
-function computeAssignments(list) {
-  const order = [...list].sort(() => Math.random() - 0.5);
-  const taken = new Set();
-  const result = new Map();
-
-  function allowed(mem, candidate) {
-    if (taken.has(candidate.name)) return false;
-    if (candidate.name === mem.name) return false;
-    if (mem.couple &&
-        candidate.name.toLowerCase().includes(mem.couple.toLowerCase())) {
-      return false;
-    }
-    return true;
-  }
-
-  function place(i) {
-    if (i === order.length) return true;
-    const mem = order[i];
-    const candidates = list
-      .filter(c => allowed(mem, c))
-      .sort(() => Math.random() - 0.5);
-    for (const c of candidates) {
-      taken.add(c.name);
-      result.set(mem.name, c.name);
-      if (place(i + 1)) return true;
-      taken.delete(c.name);
-      result.delete(mem.name);
-    }
-    return false;
-  }
-
-  if (!place(0)) return null;
-  return [...result].map(([name, giftee]) => ({ name, giftee }));
-}
-
 async function shuffle() {
   await loadMembers();
   const status = document.querySelector('.shuffle-status');

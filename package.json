@@ -1,0 +1,1 @@
+{"name":"secret-santa","private":true,"scripts":{"test":"node --test"}}
