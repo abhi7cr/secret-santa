@@ -318,3 +318,40 @@ input[readonly] {
   border: 2px dashed var(--gold);
   border-radius: 16px;
 }
+
+.shuffle-stage {
+  display: none;
+  position: relative;
+  height: 150px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.shuffle-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--pine-700);
+  background: #fff;
+  border: 2px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 0.19s ease-in-out;
+  will-change: transform;
+}
+
+.shuffle-card.sealed {
+  background: linear-gradient(160deg, var(--berry-500), var(--berry-600));
+  border-color: var(--gold);
+  font-size: 1.9rem;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}

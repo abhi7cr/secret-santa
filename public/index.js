@@ -305,6 +305,60 @@ async function clearCouple(member, couple) {
   }
 }
 
+// Card-shuffle animation: member name cards riffle around the stage,
+// then settle face-down as sealed envelopes. Resolves when done.
+// Skipped (instant) for prefers-reduced-motion.
+function animateShuffle(names) {
+  const stage = document.querySelector('.shuffle-stage');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return Promise.resolve();
+  }
+  stage.innerHTML = '';
+  stage.style.display = 'block';
+  const cards = names.map((name, i) => {
+    const card = document.createElement('div');
+    card.className = 'shuffle-card';
+    card.textContent = name;
+    card.style.zIndex = i;
+    stage.appendChild(card);
+    return card;
+  });
+  const width = stage.clientWidth;
+  const cardW = 92;
+  function scatter() {
+    cards.forEach(card => {
+      const x = Math.random() * Math.max(0, width - cardW);
+      const y = Math.random() * 54;
+      const rot = (Math.random() - 0.5) * 36;
+      card.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+      card.style.zIndex = Math.floor(Math.random() * cards.length);
+    });
+  }
+  scatter();
+  return new Promise(resolve => {
+    let rounds = 0;
+    const timer = setInterval(() => {
+      scatter();
+      if (++rounds >= 7) {
+        clearInterval(timer);
+        // Settle into a neat overlapping row, face-down.
+        cards.forEach((card, i) => {
+          const spread = Math.min(cardW * 0.72, (width - cardW) / Math.max(1, cards.length - 1));
+          card.style.transform =
+            `translate(${i * spread}px, 28px) rotate(${(i % 2 ? 1 : -1) * 4}deg)`;
+          card.classList.add('sealed');
+          card.textContent = '🎁';
+        });
+        setTimeout(() => {
+          stage.style.display = 'none';
+          stage.innerHTML = '';
+          resolve();
+        }, 900);
+      }
+    }, 190);
+  });
+}
+
 async function shuffle() {
   await loadMembers();
   const status = document.querySelector('.shuffle-status');
@@ -319,11 +373,13 @@ async function shuffle() {
       'check the couple names and try again.';
     return;
   }
+  const animation = animateShuffle(members.map(m => m.name));
   const { error } = await backend.rpc('assign_giftees', {
     p_group: groupName,
     p_token: adminToken,
     p_assignments: assignments
   });
+  await animation;
   if (error) {
     status.textContent = /invalid admin token/i.test(error.message || '')
       ? 'This admin link is not valid for this group.'
