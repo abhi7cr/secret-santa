@@ -463,3 +463,28 @@ input[readonly] {
 }
 
 .delete-group:hover { background: #fbe3e3; }
+
+/* Mountains of Christmas everywhere */
+body,
+input,
+textarea,
+select,
+button,
+label,
+.member-action,
+.shuffle-card {
+  font-family: 'Mountains of Christmas', 'Nunito', cursive;
+}
+
+body { font-size: 1.25rem; }
+label { font-size: 1.3rem; }
+input, textarea, select { font-size: 1.25rem; font-weight: 700; }
+input[readonly] { font-size: 1.05rem; }
+.subtitle, .hint, .status { font-size: 1.2rem; }
+.member-name-label { font-size: 1.35rem; }
+.member-couple { font-size: 1.15rem; }
+.member-action { font-size: 1.05rem; }
+.assigned-badge { font-size: 1rem; }
+.created-links p { font-size: 1.2rem; }
+.your-secret-santa { font-size: 1.6rem; }
+.shuffle-card { font-size: 1.25rem; }
