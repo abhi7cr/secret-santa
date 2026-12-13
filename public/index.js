@@ -87,7 +87,6 @@ async function init() {
     const me = members.find(m => m.name === memberName);
     if (me) {
       document.querySelector('.reveal-gift-ideas').value = me.gift_ideas || '';
-      document.querySelector('.reveal-couple').value = me.couple || '';
     }
   } else {
     show('.secret-santa', 'block');
@@ -103,9 +102,31 @@ function renderMemberList() {
   }
   members.forEach(m => {
     const li = document.createElement('li');
-    li.textContent = m.name + (m.giftee ? ' (assigned)' : '');
+    li.textContent = m.name +
+      (m.couple ? ` ❤️ ${m.couple}` : '') +
+      (m.giftee ? ' (assigned)' : '');
+    if (m.couple) {
+      const clear = document.createElement('button');
+      clear.className = 'clear-couple';
+      clear.textContent = '✕';
+      clear.title = `Clear ${m.name}'s couple`;
+      clear.onclick = () => clearCouple(m.name, m.couple);
+      li.appendChild(clear);
+    }
     list.appendChild(li);
   });
+  for (const selector of ['.couple-a', '.couple-b']) {
+    const select = document.querySelector(selector);
+    select.innerHTML = '';
+    members.forEach(m => {
+      const option = document.createElement('option');
+      option.value = m.name;
+      option.textContent = m.name;
+      select.appendChild(option);
+    });
+  }
+  const b = document.querySelector('.couple-b');
+  if (b.options.length > 1) b.selectedIndex = 1;
 }
 
 function randomToken() {
@@ -154,14 +175,13 @@ async function copyLink(selector) {
 async function addMember() {
   const rawName = document.querySelector('.member-name').value;
   const giftIdeas = document.querySelector('.register-gift-ideas').value;
-  const couple = document.querySelector('.couple').value.trim();
+  const couple = '';
 
   // Load current members so duplicates get a friendly error here
   // instead of only the database unique-constraint error below.
   try { await loadMembers(); } catch (e) { /* insert will surface it */ }
   const validationError =
     validateMemberName(rawName, members.map(m => m.name)) ||
-    validateCouple(rawName, couple) ||
     validateGiftIdeas(giftIdeas);
   if (validationError) { alert(validationError); return; }
   const name = rawName.trim();
@@ -191,9 +211,7 @@ async function addMember() {
 
 async function updateGiftIdeas() {
   const giftIdeas = document.querySelector('.reveal-gift-ideas').value;
-  const couple = document.querySelector('.reveal-couple').value.trim();
-  const validationError =
-    validateGiftIdeas(giftIdeas) || validateCouple(memberName, couple);
+  const validationError = validateGiftIdeas(giftIdeas);
   if (validationError) { alert(validationError); return; }
   if (!members.some(m => m.name === memberName)) {
     alert(`No member named ${memberName} in this group. ` +
@@ -202,7 +220,7 @@ async function updateGiftIdeas() {
   }
   const { error } = await backend
     .from('members')
-    .update({ gift_ideas: giftIdeas, couple })
+    .update({ gift_ideas: giftIdeas })
     .eq('group_name', groupName)
     .eq('name', memberName);
   if (error) {
@@ -210,6 +228,48 @@ async function updateGiftIdeas() {
     return;
   }
   alert('updated gift ideas successfully! :)');
+}
+
+async function setCouple(member, couple) {
+  const { error } = await backend.rpc('set_couple', {
+    p_group: groupName,
+    p_token: adminToken,
+    p_member: member,
+    p_couple: couple,
+  });
+  if (error) throw error;
+}
+
+async function markCouple() {
+  const a = document.querySelector('.couple-a').value;
+  const b = document.querySelector('.couple-b').value;
+  const status = document.querySelector('.shuffle-status');
+  if (!a || !b) { alert('Register at least two members first'); return; }
+  if (a === b) { alert('Pick two different people'); return; }
+  try {
+    await setCouple(a, b);
+    await setCouple(b, a);
+    await loadMembers();
+    renderMemberList();
+    status.textContent = `${a} ❤️ ${b} — they won't draw each other.`;
+  } catch (e) {
+    alert('Could not mark couple: ' + (e.message || e));
+  }
+}
+
+async function clearCouple(member, couple) {
+  const status = document.querySelector('.shuffle-status');
+  try {
+    await setCouple(member, '');
+    // Clear the other direction too if it points back.
+    const partner = members.find(m => m.name === couple);
+    if (partner && partner.couple === member) await setCouple(couple, '');
+    await loadMembers();
+    renderMemberList();
+    status.textContent = `Cleared ${member}'s couple.`;
+  } catch (e) {
+    alert('Could not clear couple: ' + (e.message || e));
+  }
 }
 
 async function shuffle() {

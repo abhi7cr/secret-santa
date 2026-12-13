@@ -22,9 +22,6 @@
           <label>Update ideas for the gift you would like to receive:
             <textarea rows="5" class="gift-ideas reveal-gift-ideas" placeholder="your awesome gift ideas under $15 :)"></textarea>
           </label>
-          <label>Couple of:
-            <input class="reveal-couple" placeholder="your beloved couple">
-          </label>
           <button class="btn btn-secondary update-gift-ideas" onclick="updateGiftIdeas()">Save</button>
         </div>
       </div>
@@ -34,6 +31,15 @@
         <h2 class="admin-title">Secret santa admin</h2>
         <p class="subtitle">Members registered so far:</p>
         <ul class="member-list"></ul>
+        <div class="couple-picker">
+          <p class="subtitle">Mark a couple (they won't draw each other):</p>
+          <div class="link-row">
+            <select class="couple-a"></select>
+            <span class="heart">❤️</span>
+            <select class="couple-b"></select>
+          </div>
+          <button class="btn btn-secondary mark-couple" onclick="markCouple()">Mark as couple</button>
+        </div>
         <button class="btn btn-primary assign-santa shuffle" onclick="shuffle()">🔀 Shuffle</button>
         <p class="shuffle-status status"></p>
         <p class="hint">After shuffling, each member opens their personal link
@@ -69,11 +75,6 @@
         <div class="assign flex-item existing-group">
           <label>Gift ideas:
             <textarea rows="5" class="gift-ideas register-gift-ideas" placeholder="your awesome gift ideas under $15 :)"></textarea>
-          </label>
-        </div>
-        <div class="assign flex-item existing-group">
-          <label>Couple of:
-            <input class="couple" placeholder="your beloved couple">
           </label>
         </div>
         <button class="btn btn-primary assign-santa existing-group" onclick="addMember()">🎁 Register</button>

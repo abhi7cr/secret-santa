@@ -232,3 +232,51 @@ input[readonly] {
 .reveal-container .assign { margin-top: 8px; }
 
 .reveal-container .assign label + label { margin-top: 14px; }
+
+.couple-picker {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #fdf6e3;
+  border: 2px dashed var(--gold);
+  border-radius: 16px;
+}
+
+.couple-picker select {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid #e3ddcb;
+  border-radius: 14px;
+}
+
+.couple-picker .heart {
+  align-self: center;
+  font-size: 1.1rem;
+}
+
+.mark-couple {
+  display: block;
+  margin: 14px auto 0;
+}
+
+.member-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.clear-couple {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.clear-couple:hover { color: var(--berry-600); }
