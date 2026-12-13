@@ -285,6 +285,23 @@ async function copyPersonalLink(name, reissue) {
   }
 }
 
+async function deleteGroup() {
+  if (!confirm(`Delete group ${groupName} and all its members? This cannot be undone.`)) {
+    return;
+  }
+  const { error } = await backend.rpc('delete_group', {
+    p_group: groupName,
+    p_token: adminToken,
+  });
+  if (error) {
+    alert('Could not delete group: ' + (error.message || error));
+    return;
+  }
+  alert(`Group ${groupName} deleted.`);
+  window.location.hash = '';
+  window.location.reload();
+}
+
 async function setCouple(member, couple) {
   const { error } = await backend.rpc('set_couple', {
     p_group: groupName,
