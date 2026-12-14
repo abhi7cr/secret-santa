@@ -123,14 +123,9 @@ function renderMemberList() {
 
     const actions = document.createElement('div');
     actions.className = 'member-actions';
-    const copy = document.createElement('button');
-    copy.className = 'member-action';
-    copy.textContent = 'Copy personal link';
-    copy.onclick = () => copyPersonalLink(m.name, false);
-    actions.appendChild(copy);
     const reissue = document.createElement('button');
     reissue.className = 'member-action';
-    reissue.textContent = 'Reissue link';
+    reissue.textContent = 'New personal link';
     reissue.onclick = () => copyPersonalLink(m.name, true);
     actions.appendChild(reissue);
     if (m.couple) {
@@ -173,11 +168,9 @@ async function saveGroup() {
   const nameError = validateGroupName(rawName);
   if (nameError) { alert(nameError); return; }
   const name = rawName.trim();
-  const token = randomToken();
-  const share = randomToken();
-  const { error } = await backend
-    .from('groups')
-    .insert({ name, admin_token: token, share_token: share });
+  const { data, error } = await backend.rpc('create_group', { p_name: name });
+  const token = data && data[0] && data[0].admin_token;
+  const share = data && data[0] && data[0].share_token;
   if (error) {
     if (/duplicate|unique/i.test(error.message || '')) {
       alert('a group with the same name already exists. Please choose another name');
@@ -286,7 +279,7 @@ async function copyPersonalLink(name, reissue) {
   const status = document.querySelector('.shuffle-status');
   try {
     const { data, error } = await backend.rpc(
-      reissue ? 'reissue_member_token' : 'admin_member_token',
+      'reissue_member_token',
       { p_group: groupName, p_token: adminToken, p_name: name });
     if (error) throw error;
     const { share_token, member_token } = data[0];
@@ -294,9 +287,8 @@ async function copyPersonalLink(name, reissue) {
       `#${encodeURIComponent(groupName)}/${share_token}/` +
       `${encodeURIComponent(name)}/${member_token}`;
     await navigator.clipboard.writeText(link);
-    status.textContent = reissue
-      ? `New personal link for ${name} copied — their old link no longer works. Send it to them privately.`
-      : `${name}'s personal link copied — send it to them privately.`;
+    status.textContent =
+      `New personal link for ${name} copied — their old link no longer works. Send it to them privately.`;
   } catch (e) {
     alert('Could not get personal link: ' + (e.message || e));
   }
