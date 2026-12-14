@@ -333,6 +333,7 @@ async function markCouple() {
   try {
     await setCouple(a, b);
     await setCouple(b, a);
+    await loadMembers();
     renderMemberList();
     status.textContent = `${a} ❤️ ${b} — they won't draw each other.`;
   } catch (e) {
@@ -347,6 +348,7 @@ async function clearCouple(member, couple) {
     // Clear the other direction too if it points back.
     const partner = members.find(m => m.name === couple);
     if (partner && partner.couple === member) await setCouple(couple, '');
+    await loadMembers();
     renderMemberList();
     status.textContent = `Cleared ${member}'s couple.`;
   } catch (e) {
