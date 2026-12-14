@@ -140,6 +140,11 @@ function renderMemberList() {
       clear.onclick = () => clearCouple(m.name, m.couple);
       actions.appendChild(clear);
     }
+    const remove = document.createElement('button');
+    remove.className = 'member-action danger';
+    remove.textContent = 'Remove member';
+    remove.onclick = () => deleteMember(m.name, m.assigned);
+    actions.appendChild(remove);
     li.appendChild(actions);
     list.appendChild(li);
   });
@@ -294,6 +299,29 @@ async function copyPersonalLink(name, reissue) {
       : `${name}'s personal link copied — send it to them privately.`;
   } catch (e) {
     alert('Could not get personal link: ' + (e.message || e));
+  }
+}
+
+async function deleteMember(name, wasAssigned) {
+  if (!confirm(`Remove ${name} from group ${groupName}?` +
+      (wasAssigned ? ' A shuffle already happened — re-shuffle afterwards.' : ''))) {
+    return;
+  }
+  const status = document.querySelector('.shuffle-status');
+  try {
+    const { error } = await backend.rpc('delete_member', {
+      p_group: groupName,
+      p_token: adminToken,
+      p_name: name,
+    });
+    if (error) throw error;
+    await loadMembers();
+    renderMemberList();
+    status.textContent = wasAssigned
+      ? `${name} removed. Re-shuffle to fix assignments.`
+      : `${name} removed.`;
+  } catch (e) {
+    alert('Could not remove member: ' + (e.message || e));
   }
 }
 
