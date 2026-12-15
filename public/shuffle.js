@@ -8,7 +8,9 @@
 //   Returns a random derangement where nobody gets themselves or their
 //   couple, no two people draw each other (no mutual pairs / 2-cycles),
 //   and every member is someone's giftee exactly once.
-//   Returns null when no valid assignment exists.
+//   If mutual pairs cannot be fully eliminated, returns an assignment
+//   with the minimum possible number of them. Returns null only when
+//   no assignment exists at all (self/couple rules unsatisfiable).
 (function (global) {
   // Fisher-Yates shuffle (the 2019 original): uniformly random order.
   function fisherYates(array) {
@@ -29,7 +31,7 @@
     const taken = new Set();
     const result = new Map();
 
-    function allowed(mem, candidate) {
+    function allowed(mem, candidate, banMutual) {
       if (taken.has(candidate.name)) return false;
       if (candidate.name === mem.name) return false;
       if (mem.couple &&
@@ -38,14 +40,14 @@
       }
       // No mutual pairs: if the candidate already draws this member,
       // this member cannot draw the candidate back.
-      if (result.get(candidate.name) === mem.name) return false;
+      if (banMutual && result.get(candidate.name) === mem.name) return false;
       return true;
     }
 
     function place(i) {
       if (i === order.length) return true;
       const mem = order[i];
-      const candidates = fisherYates(list.filter(c => allowed(mem, c)));
+      const candidates = fisherYates(list.filter(c => allowed(mem, c, true)));
       for (const c of candidates) {
         taken.add(c.name);
         result.set(mem.name, c.name);
@@ -56,8 +58,44 @@
       return false;
     }
 
-    if (!place(0)) return null;
-    return [...result].map(([name, giftee]) => ({ name, giftee }));
+    if (place(0)) {
+      return [...result].map(([name, giftee]) => ({ name, giftee }));
+    }
+
+    // Fallback: mutual pairs cannot be fully eliminated for this group
+    // (e.g. only 2 people). Minimize their number instead — branch and
+    // bound over the same search, counting a mutual pair when the
+    // second direction is placed. Node cap keeps pathological groups
+    // fast; the best assignment found so far wins.
+    let best = null;
+    let bestMutual = Infinity;
+    let nodes = 0;
+    const NODE_CAP = 200000;
+
+    function placeMin(i, mutual) {
+      if (mutual >= bestMutual || nodes++ > NODE_CAP) return;
+      if (i === order.length) {
+        bestMutual = mutual;
+        best = [...result].map(([name, giftee]) => ({ name, giftee }));
+        return;
+      }
+      const mem = order[i];
+      const candidates = fisherYates(list.filter(c => allowed(mem, c, false)));
+      // Try non-mutual candidates first so a good bound is found early.
+      candidates.sort((x, y) =>
+        (result.get(x.name) === mem.name) - (result.get(y.name) === mem.name));
+      for (const c of candidates) {
+        taken.add(c.name);
+        result.set(mem.name, c.name);
+        placeMin(i + 1, mutual + (result.get(c.name) === mem.name ? 1 : 0));
+        taken.delete(c.name);
+        result.delete(mem.name);
+        if (bestMutual === 0) return;
+      }
+    }
+
+    placeMin(0, 0);
+    return best;
   }
 
   global.computeAssignments = computeAssignments;

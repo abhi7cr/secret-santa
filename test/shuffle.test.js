@@ -195,8 +195,11 @@ test('two couples: only the two 4-cycles are possible', () => {
   assert.equal(seen.size, 2, `expected exactly 2 shuffles, got ${seen.size}`);
 });
 
-test('impossible: two people (only assignment is a mutual pair)', () => {
-  assert.equal(computeAssignments([member('A'), member('B')]), null);
+test('two people: mutual pair is unavoidable, falls back to minimum', () => {
+  const assignments = computeAssignments([member('A'), member('B')]);
+  assert.deepEqual(
+    assignments.map(a => `${a.name}->${a.giftee}`).sort(),
+    ['A->B', 'B->A']);
 });
 
 test('three people: always a single 3-cycle', () => {
