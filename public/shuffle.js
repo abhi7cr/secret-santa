@@ -6,7 +6,8 @@
 //   members: [{name, couple}, ...] — couple is the name (or substring)
 //   of the person this member must not be assigned, '' for none.
 //   Returns a random derangement where nobody gets themselves or their
-//   couple, and every member is someone's giftee exactly once.
+//   couple, no two people draw each other (no mutual pairs / 2-cycles),
+//   and every member is someone's giftee exactly once.
 //   Returns null when no valid assignment exists.
 (function (global) {
   // Fisher-Yates shuffle (the 2019 original): uniformly random order.
@@ -35,6 +36,9 @@
           candidate.name.toLowerCase().includes(mem.couple.toLowerCase())) {
         return false;
       }
+      // No mutual pairs: if the candidate already draws this member,
+      // this member cannot draw the candidate back.
+      if (result.get(candidate.name) === mem.name) return false;
       return true;
     }
 

@@ -20,8 +20,11 @@ function assertValid(members, assignments) {
     'every giftee is assigned exactly once (no duplicates)');
   giftees.forEach(g => assert.ok(names.has(g), `giftee ${g} is a member`));
 
+  const byGiver = new Map(assignments.map(a => [a.name, a.giftee]));
   for (const a of assignments) {
     assert.notEqual(a.giftee, a.name, `${a.name} must not get themselves`);
+    assert.notEqual(byGiver.get(a.giftee), a.name,
+      `${a.name} and ${a.giftee} must not draw each other (mutual pair)`);
     const mem = members.find(m => m.name === a.name);
     if (mem.couple) {
       assert.ok(
@@ -163,4 +166,42 @@ test('fisherYates returns a permutation and does not mutate input', () => {
   }
   assert.deepEqual(input, [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.ok(seen.size > 100, `expected varied permutations, saw ${seen.size}`);
+});
+
+test('no mutual pairs in a 12-person group with couples', () => {
+  const members = [
+    member('A', 'B'), member('B', 'A'),
+    member('C', 'D'), member('D', 'C'),
+    member('E', 'F'), member('F', 'E'),
+    member('G'), member('H'), member('I'),
+    member('J'), member('K'), member('L'),
+  ];
+  for (let i = 0; i < 500; i++) {
+    assertValid(members, computeAssignments(members));
+  }
+});
+
+test('two couples: only the two 4-cycles are possible', () => {
+  const members = [
+    member('A', 'B'), member('B', 'A'),
+    member('C', 'D'), member('D', 'C'),
+  ];
+  const seen = new Set();
+  for (let i = 0; i < 200; i++) {
+    const assignments = computeAssignments(members);
+    assertValid(members, assignments);
+    seen.add(assignments.map(a => `${a.name}->${a.giftee}`).sort().join(' '));
+  }
+  assert.equal(seen.size, 2, `expected exactly 2 shuffles, got ${seen.size}`);
+});
+
+test('impossible: two people (only assignment is a mutual pair)', () => {
+  assert.equal(computeAssignments([member('A'), member('B')]), null);
+});
+
+test('three people: always a single 3-cycle', () => {
+  const members = ['A', 'B', 'C'].map(n => member(n));
+  for (let i = 0; i < 100; i++) {
+    assertValid(members, computeAssignments(members));
+  }
 });
