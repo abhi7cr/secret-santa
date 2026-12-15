@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link href="styles.css?v=1797318315" rel="stylesheet"/>
+    <link href="styles.css?v=1797318609" rel="stylesheet"/>
   </head>
   <body>
     <canvas id="snow" aria-hidden="true"></canvas>
@@ -27,6 +27,14 @@
         <div class="scratch-wrap">
           <p class="your-secret-santa"></p>
           <canvas class="scratch-canvas"></canvas>
+        </div>
+        <div class="guess-section" style="display:none">
+          <p class="subtitle">🎅 Guess your Santa!</p>
+          <div class="link-row guess-form">
+            <select class="guess-select"></select>
+            <button class="btn btn-secondary submit-guess" onclick="submitGuess()">Submit guess</button>
+          </div>
+          <p class="guess-status status"></p>
         </div>
         <div class="assign flex-item">
           <label>Describe yourself and your interests (so your Santa can pick well):
@@ -60,6 +68,15 @@
         <div class="shuffle-stage" aria-hidden="true"></div>
         <button class="btn btn-primary assign-santa shuffle" onclick="shuffle()">🔀 Shuffle</button>
         <p class="shuffle-status status"></p>
+        <div class="party-section">
+          <p class="subtitle">🎉 Party day: guess your Santa</p>
+          <div class="link-row">
+            <button class="btn btn-secondary open-guessing" onclick="setGuessState('open')">Open guessing</button>
+            <button class="btn btn-secondary reveal-santas" onclick="setGuessState('revealed')">Reveal Santas</button>
+          </div>
+          <p class="guess-admin-status status"></p>
+          <ul class="scoreboard"></ul>
+        </div>
         <button class="btn btn-secondary delete-group" onclick="deleteGroup()">Delete this group</button>
         <p class="hint">After shuffling, each member opens their personal link
           (their personal link) to reveal their giftee.</p>
@@ -109,9 +126,9 @@
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
-    <script src="shuffle.js?v=1797318315"></script>
-    <script src="validate.js?v=1797318315"></script>
-    <script src="index.js?v=1797318315"></script>
+    <script src="shuffle.js?v=1797318609"></script>
+    <script src="validate.js?v=1797318609"></script>
+    <script src="index.js?v=1797318609"></script>
     <script>
       // Gentle falling snow. Respects prefers-reduced-motion.
       (function () {
