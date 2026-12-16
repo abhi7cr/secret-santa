@@ -115,6 +115,12 @@ function renderMemberList() {
       badge.textContent = '🎁 assigned';
       head.appendChild(badge);
     }
+    if (m.revealed) {
+      const badge = document.createElement('span');
+      badge.className = 'assigned-badge';
+      badge.textContent = '👁 revealed';
+      head.appendChild(badge);
+    }
     li.appendChild(head);
 
     if (m.couple) {
