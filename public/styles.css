@@ -553,3 +553,22 @@ input[readonly] { font-size: 1.05rem; }
 @media (prefers-reduced-motion: reduce) {
   .sleigh, .sleigh .reindeer { animation: none; }
 }
+
+.how-it-works {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border, #e5d9c5);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin: 12px 0 18px;
+}
+
+.how-it-works ol {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+
+.how-it-works li {
+  margin: 7px 0;
+  line-height: 1.35;
+}

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link href="styles.css?v=1797437915" rel="stylesheet"/>
+    <link href="styles.css?v=1797475856" rel="stylesheet"/>
   </head>
   <body>
     <canvas id="snow" aria-hidden="true"></canvas>
@@ -85,6 +85,27 @@
       <div class="secret-santa">
         <img class="santa" src="santa_claus.png" alt="Santa Claus">
         <h2 class="title">Welcome to secret santa</h2>
+        <div class="how-it-works">
+          <p class="subtitle">🎄 How it works</p>
+          <ol>
+            <li><strong>Create a group</strong> below — you'll get two links:
+              a <em>member link</em> to share, and a secret <em>admin link</em>
+              just for you. No sign-up needed.</li>
+            <li><strong>Friends register</strong> with the member link and
+              describe their interests. Each person gets a private
+              <em>personal link</em> — that's their key, keep it safe.</li>
+            <li><strong>Admin shuffles</strong> from the admin link once
+              everyone is in. Mark couples first so they don't draw each
+              other. Nobody — not even the admin — can see who got whom.</li>
+            <li><strong>Reveal your giftee</strong> from your personal link
+              and buy them a gift (under $20 🎁).</li>
+            <li><strong>Party day:</strong> admin opens guessing, everyone
+              guesses their Santa at the same time, then Santas are
+              revealed with a scoreboard 🎉</li>
+          </ol>
+          <p class="hint">Got a member link from a friend? Just open it —
+            this page becomes your registration form.</p>
+        </div>
         <div class="group flex-item add-group">
           <label>Group name:
             <input class="group-name" required placeholder="e.g. family-2026"/>
@@ -126,9 +147,9 @@
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
-    <script src="shuffle.js?v=1797437915"></script>
-    <script src="validate.js?v=1797437915"></script>
-    <script src="index.js?v=1797437915"></script>
+    <script src="shuffle.js?v=1797475856"></script>
+    <script src="validate.js?v=1797475856"></script>
+    <script src="index.js?v=1797475856"></script>
     <script>
       // Gentle falling snow. Respects prefers-reduced-motion.
       (function () {
