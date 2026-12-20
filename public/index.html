@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link href="styles.css?v=1797730500" rel="stylesheet"/>
+    <link href="styles.css?v=1797765900" rel="stylesheet"/>
   </head>
   <body>
     <canvas id="snow" aria-hidden="true"></canvas>
@@ -29,12 +29,17 @@
           <canvas class="scratch-canvas"></canvas>
         </div>
         <div class="guess-section" style="display:none">
-          <p class="subtitle">🎅 Guess your Santa!</p>
-          <div class="link-row guess-form">
-            <select class="guess-select"></select>
-            <button class="btn btn-secondary submit-guess" onclick="submitGuess()">Submit guess</button>
+          <p class="subtitle">🎅 Guess everyone's Santa!</p>
+          <p class="hint guess-hint">One point for each Santa you get right.
+            Most points wins 🏆</p>
+          <div class="guess-form">
+            <div class="guess-rows"></div>
+            <button class="btn btn-secondary submit-guess" onclick="submitGuesses()">Save guesses</button>
           </div>
           <p class="guess-status status"></p>
+          <ul class="guess-results"></ul>
+          <p class="subtitle leaderboard-title" style="display:none">🏆 Leaderboard</p>
+          <ul class="leaderboard"></ul>
         </div>
         <div class="assign flex-item">
           <label>Describe yourself and your interests (so your Santa can pick well):
@@ -69,7 +74,7 @@
         <button class="btn btn-primary assign-santa shuffle" onclick="shuffle()">🔀 Shuffle</button>
         <p class="shuffle-status status"></p>
         <div class="party-section">
-          <p class="subtitle">🎉 Party day: guess your Santa</p>
+          <p class="subtitle">🎉 Party day: guess everyone's Santa</p>
           <div class="link-row">
             <button class="btn btn-secondary open-guessing" onclick="setGuessState('open')">Open guessing</button>
             <button class="btn btn-secondary close-guessing" onclick="setGuessState('closed')">Close guessing</button>
@@ -101,8 +106,9 @@
             <li><strong>Reveal your giftee</strong> from your personal link
               and buy them a gift (under $20 🎁).</li>
             <li><strong>Party day:</strong> admin opens guessing, everyone
-              guesses their Santa at the same time, then Santas are
-              revealed with a scoreboard 🎉</li>
+              guesses <em>everyone's</em> Santa at the same time (1 point
+              per correct guess), then Santas are revealed with a
+              leaderboard — most points wins 🏆</li>
           </ol>
           <p class="hint">Got a member link from a friend? Just open it —
             this page becomes your registration form.</p>
@@ -148,9 +154,9 @@
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
-    <script src="shuffle.js?v=1797730500"></script>
-    <script src="validate.js?v=1797730500"></script>
-    <script src="index.js?v=1797730500"></script>
+    <script src="shuffle.js?v=1797765900"></script>
+    <script src="validate.js?v=1797765900"></script>
+    <script src="index.js?v=1797765900"></script>
     <script>
       // Gentle falling snow. Respects prefers-reduced-motion.
       (function () {

@@ -616,70 +616,150 @@ async function refreshAdminGuesses() {
   board.innerHTML = '';
   if (state === 'closed') {
     status.textContent = submitted
-      ? `Guessing locked — ${submitted} of ${total} guesses in. Reveal Santas when ready.`
+      ? `Guessing locked — ${submitted} of ${total} members submitted. Reveal Santas when ready.`
       : 'Guessing is closed. Open it at the party.';
   } else if (state === 'open') {
-    status.textContent = `Guessing open — ${submitted} of ${total} guesses in.`;
+    status.textContent = `Guessing open — ${submitted} of ${total} members submitted.`;
   } else {
-    const right = data.filter(r => r.correct).length;
-    status.textContent = `Revealed! ${right} of ${total} guessed their Santa.`;
-    data.forEach(r => {
-      const li = document.createElement('li');
-      li.textContent = r.correct
-        ? `✅ ${r.name} guessed ${r.guess} — correct!`
-        : `${r.name} guessed ${r.guess || '—'}; Santa was ${r.santa || '?'}`;
-      board.appendChild(li);
-    });
+    status.textContent = 'Revealed! Final leaderboard:';
+    await renderLeaderboard(board, adminToken);
   }
 }
 
+// Ranked scores after reveal. Token may be share (member) or admin.
+async function renderLeaderboard(listEl, token) {
+  const { data, error } = await backend.rpc('guess_leaderboard', {
+    p_group: groupName, p_token: token,
+  });
+  if (error || !data) return false;
+  listEl.innerHTML = '';
+  const top = data.length ? data[0].score : null;
+  data.forEach((r, i) => {
+    const li = document.createElement('li');
+    const medal = r.score === top && top > 0 ? '🏆 ' : `${i + 1}. `;
+    li.textContent = `${medal}${r.name} — ${r.score} / ${r.total} correct`;
+    listEl.appendChild(li);
+  });
+  return true;
+}
+
+// True while the member has unsaved edits in the guess form, so the
+// 5s poll doesn't clobber what they're picking.
+let guessFormDirty = false;
+let guessFormState = null;
+
 async function refreshMyGuess() {
   if (!memberName || !memberToken) return;
-  const { data, error } = await backend.rpc('get_my_guess', {
+  const { data, error } = await backend.rpc('get_my_guesses', {
     p_group: groupName, p_token: shareToken,
     p_name: memberName, p_member_token: memberToken,
   });
   if (error || !data || !data.length) return;
-  const { state, guess, santa, correct } = data[0];
+  const state = data[0].state;
+  const answered = data.filter(r => r.guessed_santa).length;
   const section = document.querySelector('.guess-section');
   const form = document.querySelector('.guess-form');
   const status = document.querySelector('.guess-status');
-  if (state === 'closed' && !guess) { section.style.display = 'none'; return; }
-  section.style.display = 'block';
-  if (state === 'closed') {
-    form.style.display = 'none';
-    status.textContent = `Your guess is locked: ${guess}.`;
+  const results = document.querySelector('.guess-results');
+
+  if (state === 'closed' && !answered) {
+    section.style.display = 'none';
+    guessFormState = state;
     return;
   }
+  section.style.display = 'block';
+
   if (state === 'open') {
-    form.style.display = 'flex';
-    const select = document.querySelector('.guess-select');
-    if (!select.options.length) {
-      members.filter(m => m.name !== memberName).forEach(m => {
-        const option = document.createElement('option');
-        option.value = m.name;
-        option.textContent = m.name;
-        select.appendChild(option);
-      });
-    }
-    if (guess) select.value = guess;
-    status.textContent = guess
-      ? `Your guess: ${guess}. You can change it until guessing closes.`
-      : 'Who do you think your Santa was?';
+    // Don't rebuild the form under the member's fingers.
+    if (guessFormDirty && guessFormState === 'open') return;
+    form.style.display = 'block';
+    results.innerHTML = '';
+    renderGuessRows(data);
+    status.textContent = answered
+      ? `Saved ${answered} of ${data.length} guesses. You can change them until guessing closes.`
+      : 'Who is everyone\'s Santa? Pick for each person, then Save.';
+  } else if (state === 'closed') {
+    form.style.display = 'none';
+    guessFormDirty = false;
+    status.textContent =
+      `Your guesses are locked (${answered} of ${data.length} answered).`;
+    renderGuessResults(data, false);
   } else {
     form.style.display = 'none';
-    status.textContent = correct
-      ? `✅ You nailed it — your Santa was ${santa}!`
-      : `Your Santa was ${santa}. You guessed ${guess || '—'}.`;
+    guessFormDirty = false;
+    const score = data.filter(r => r.correct).length;
+    status.textContent = `Revealed! You scored ${score} of ${data.length}.`;
+    renderGuessResults(data, true);
+    document.querySelector('.leaderboard-title').style.display = 'block';
+    renderLeaderboard(document.querySelector('.leaderboard'), shareToken);
   }
+  guessFormState = state;
 }
 
-async function submitGuess() {
-  const guess = document.querySelector('.guess-select').value;
-  const { error } = await backend.rpc('submit_guess', {
-    p_group: groupName, p_token: shareToken, p_name: memberName,
-    p_member_token: memberToken, p_guess: guess,
+function renderGuessRows(rows) {
+  const wrap = document.querySelector('.guess-rows');
+  wrap.innerHTML = '';
+  rows.forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'guess-row';
+    const label = document.createElement('label');
+    label.textContent = r.about === memberName
+      ? 'Who is YOUR Santa?'
+      : `Who is ${r.about}'s Santa?`;
+    const select = document.createElement('select');
+    select.className = 'guess-select';
+    select.dataset.about = r.about;
+    const blank = document.createElement('option');
+    blank.value = '';
+    blank.textContent = '— pick —';
+    select.appendChild(blank);
+    members.filter(m => m.name !== r.about).forEach(m => {
+      const option = document.createElement('option');
+      option.value = m.name;
+      option.textContent = m.name;
+      select.appendChild(option);
+    });
+    select.value = r.guessed_santa || '';
+    select.onchange = () => { guessFormDirty = true; };
+    row.appendChild(label);
+    row.appendChild(select);
+    wrap.appendChild(row);
   });
-  if (error) { alert('Could not submit guess: ' + (error.message || error)); return; }
+}
+
+function renderGuessResults(rows, revealed) {
+  const results = document.querySelector('.guess-results');
+  results.innerHTML = '';
+  rows.forEach(r => {
+    const li = document.createElement('li');
+    if (!revealed) {
+      li.textContent = `${r.about}'s Santa: ${r.guessed_santa || '—'}`;
+    } else if (r.correct) {
+      li.textContent = `✅ ${r.about}'s Santa was ${r.actual_santa} — you got it!`;
+    } else {
+      li.textContent =
+        `${r.about}'s Santa was ${r.actual_santa || '?'} (you guessed ${r.guessed_santa || '—'})`;
+    }
+    results.appendChild(li);
+  });
+}
+
+async function submitGuesses() {
+  const guesses = [...document.querySelectorAll('.guess-select')]
+    .filter(s => s.value)
+    .map(s => ({ about: s.dataset.about, santa: s.value }));
+  const { error } = await backend.rpc('submit_guesses', {
+    p_group: groupName, p_token: shareToken, p_name: memberName,
+    p_member_token: memberToken, p_guesses: guesses,
+  });
+  if (error) {
+    alert(/not open/i.test(error.message || '')
+      ? 'Guessing just closed — your guesses are locked as they were.'
+      : 'Could not save guesses: ' + (error.message || error));
+    guessFormDirty = false;
+    refreshMyGuess();
+    return;
+  }
+  guessFormDirty = false;
   refreshMyGuess();
 }
