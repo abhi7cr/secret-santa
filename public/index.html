@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link href="styles.css?v=1797475856" rel="stylesheet"/>
+    <link href="styles.css?v=1797730500" rel="stylesheet"/>
   </head>
   <body>
     <canvas id="snow" aria-hidden="true"></canvas>
@@ -72,6 +72,7 @@
           <p class="subtitle">🎉 Party day: guess your Santa</p>
           <div class="link-row">
             <button class="btn btn-secondary open-guessing" onclick="setGuessState('open')">Open guessing</button>
+            <button class="btn btn-secondary close-guessing" onclick="setGuessState('closed')">Close guessing</button>
             <button class="btn btn-secondary reveal-santas" onclick="setGuessState('revealed')">Reveal Santas</button>
           </div>
           <p class="guess-admin-status status"></p>
@@ -147,9 +148,9 @@
 
     <script src="/backend-config.js"></script>
     <script src="amplifygen3.js"></script>
-    <script src="shuffle.js?v=1797475856"></script>
-    <script src="validate.js?v=1797475856"></script>
-    <script src="index.js?v=1797475856"></script>
+    <script src="shuffle.js?v=1797730500"></script>
+    <script src="validate.js?v=1797730500"></script>
+    <script src="index.js?v=1797730500"></script>
     <script>
       // Gentle falling snow. Respects prefers-reduced-motion.
       (function () {

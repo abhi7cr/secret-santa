@@ -594,6 +594,8 @@ init().finally(hideLoading);
 // think their Santa was, admin reveals. Server hides guesses and
 // Santas until reveal.
 async function setGuessState(state) {
+  if (state === 'closed' &&
+      !confirm('Close guessing now? Guesses lock as they are.')) return;
   if (state === 'revealed' &&
       !confirm('Reveal everyone\'s Santa now? Guessing closes.')) return;
   const { error } = await backend.rpc('set_guess_state', {
@@ -613,7 +615,9 @@ async function refreshAdminGuesses() {
   const { state, submitted, total } = data[0];
   board.innerHTML = '';
   if (state === 'closed') {
-    status.textContent = 'Guessing is closed. Open it at the party, after gifts are opened.';
+    status.textContent = submitted
+      ? `Guessing locked — ${submitted} of ${total} guesses in. Reveal Santas when ready.`
+      : 'Guessing is closed. Open it at the party.';
   } else if (state === 'open') {
     status.textContent = `Guessing open — ${submitted} of ${total} guesses in.`;
   } else {
@@ -640,8 +644,13 @@ async function refreshMyGuess() {
   const section = document.querySelector('.guess-section');
   const form = document.querySelector('.guess-form');
   const status = document.querySelector('.guess-status');
-  if (state === 'closed') { section.style.display = 'none'; return; }
+  if (state === 'closed' && !guess) { section.style.display = 'none'; return; }
   section.style.display = 'block';
+  if (state === 'closed') {
+    form.style.display = 'none';
+    status.textContent = `Your guess is locked: ${guess}.`;
+    return;
+  }
   if (state === 'open') {
     form.style.display = 'flex';
     const select = document.querySelector('.guess-select');
@@ -655,7 +664,7 @@ async function refreshMyGuess() {
     }
     if (guess) select.value = guess;
     status.textContent = guess
-      ? `Your guess: ${guess}. You can change it until the reveal.`
+      ? `Your guess: ${guess}. You can change it until guessing closes.`
       : 'Who do you think your Santa was?';
   } else {
     form.style.display = 'none';
